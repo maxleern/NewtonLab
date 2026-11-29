@@ -621,14 +621,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Visualization.VelocityGizmo
   gizmoPrefab: {fileID: 4687559812054934111, guid: 45a87e21b0e53d34ca900c59bd468a27, type: 3}
-  head: {fileID: 0}
-  headHolder: {fileID: 0}
-  shaft: {fileID: 0}
   shaftWidth: 1
   maxShaftLength: 1
   headWidth: 5
   headLength: 5
+  textFloatingOffset: 0.1
   metersPerUnit: 0.2
+  color: {r: 0, g: 0.6981132, b: 0.45104265, a: 1}
   _rb: {fileID: 1355801346}
 --- !u!54 &1355801346
 Rigidbody:
