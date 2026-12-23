@@ -368,7 +368,6 @@ GameObject:
   - component: {fileID: 458174841}
   - component: {fileID: 458174844}
   - component: {fileID: 458174843}
-  - component: {fileID: 458174842}
   m_Layer: 0
   m_Name: Hand
   m_TagString: Untagged
@@ -392,19 +391,6 @@ Transform:
   - {fileID: 1533213026}
   m_Father: {fileID: 705457728}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &458174842
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 458174840}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c09d75d58a0582c4b83bc126becb15c8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Holder
-  holdPoint: {fileID: 458174841}
 --- !u!65 &458174843
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -453,6 +439,8 @@ GameObject:
   - component: {fileID: 472782808}
   - component: {fileID: 472782807}
   - component: {fileID: 472782806}
+  - component: {fileID: 472782811}
+  - component: {fileID: 472782810}
   m_Layer: 0
   m_Name: Cart
   m_TagString: Untagged
@@ -549,9 +537,53 @@ Transform:
   m_LocalPosition: {x: 3.25627, y: 1.4, z: 4.15406}
   m_LocalScale: {x: 0.4, y: 0.2, z: 0.15}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 510085747}
+  - {fileID: 1274081536}
+  - {fileID: 850721769}
+  - {fileID: 1290647735}
   m_Father: {fileID: 913157010}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &472782810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 472782805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6185182511f1a7940b042f72e4a8a357, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Holdable
+  highlightColor: {r: 0.3, g: 0.64, b: 1, a: 1}
+--- !u!54 &472782811
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 472782805}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &510085743
 GameObject:
   m_ObjectHideFlags: 0
@@ -659,11 +691,11 @@ Transform:
   m_GameObject: {fileID: 510085743}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 3.1062698, y: 1.35, z: 4.0640597}
-  m_LocalScale: {x: 0.05, y: 0.019999998, z: 0.050000004}
+  m_LocalPosition: {x: -0.37500024, y: -0.24999976, z: -0.600001}
+  m_LocalScale: {x: 0.125, y: 0.1333333, z: 0.25000003}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 913157010}
+  m_Father: {fileID: 472782809}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
 --- !u!1 &705457727
 GameObject:
@@ -674,6 +706,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 705457728}
+  - component: {fileID: 705457729}
+  - component: {fileID: 705457730}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -696,8 +730,56 @@ Transform:
   m_Children:
   - {fileID: 1902853177}
   - {fileID: 458174841}
+  - {fileID: 1292451103}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &705457729
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 705457727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1a3c55e92b0b494392549f8875ac574, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerPawn
+  controlMode: 1
+  allowModeToggle: 1
+  cameraTransform: {fileID: 1024353034}
+  handMover: {fileID: 458174844}
+  holder: {fileID: 1292451104}
+  playerTool: {fileID: 705457730}
+  handVisual: {fileID: 1533213025}
+--- !u!114 &705457730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 705457727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05c8d17cc0dcd464685a41356f3449f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerTool
+  holder: {fileID: 1292451104}
+  handHoldPoint: {fileID: 458174841}
+  handCollider: {fileID: 458174843}
+  rayOrigin: {fileID: 1902853177}
+  interactionLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  triggerInteraction: 1
+  fallbackHandRadius: 0.15
+  rayMaxDistance: 5
+  minRayHoldDistance: 0.5
+  preserveGrabDistance: 1
+  fixedRayHoldDistance: 2
+  rayVisual: {fileID: 0}
+  rayIdleColor: {r: 1, g: 1, b: 1, a: 0.5}
+  rayHitColor: {r: 0.3, g: 0.64, b: 1, a: 0.9}
 --- !u!1 &755654674
 GameObject:
   m_ObjectHideFlags: 0
@@ -1251,11 +1333,11 @@ Transform:
   m_GameObject: {fileID: 850721765}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 3.1062698, y: 1.35, z: 4.24406}
-  m_LocalScale: {x: 0.05, y: 0.019999998, z: 0.050000004}
+  m_LocalPosition: {x: -0.37500024, y: -0.24999976, z: 0.600001}
+  m_LocalScale: {x: 0.125, y: 0.1333333, z: 0.25000003}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 913157010}
+  m_Father: {fileID: 472782809}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
 --- !u!1 &887239776
 GameObject:
@@ -1520,10 +1602,6 @@ Transform:
   - {fileID: 1029299594}
   - {fileID: 1350866914}
   - {fileID: 472782809}
-  - {fileID: 510085747}
-  - {fileID: 1274081536}
-  - {fileID: 850721769}
-  - {fileID: 1290647735}
   - {fileID: 2143846091}
   - {fileID: 373281533}
   - {fileID: 755654678}
@@ -2108,11 +2186,11 @@ Transform:
   m_GameObject: {fileID: 1274081532}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 3.40627, y: 1.35, z: 4.0640597}
-  m_LocalScale: {x: 0.05, y: 0.019999998, z: 0.050000004}
+  m_LocalPosition: {x: 0.37500024, y: -0.24999976, z: -0.600001}
+  m_LocalScale: {x: 0.125, y: 0.1333333, z: 0.25000003}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 913157010}
+  m_Father: {fileID: 472782809}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
 --- !u!1 &1290647731
 GameObject:
@@ -2221,12 +2299,57 @@ Transform:
   m_GameObject: {fileID: 1290647731}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 3.40627, y: 1.35, z: 4.24406}
-  m_LocalScale: {x: 0.05, y: 0.019999998, z: 0.050000004}
+  m_LocalPosition: {x: 0.37500024, y: -0.24999976, z: 0.600001}
+  m_LocalScale: {x: 0.125, y: 0.1333333, z: 0.25000003}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 913157010}
+  m_Father: {fileID: 472782809}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
+--- !u!1 &1292451102
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1292451103}
+  - component: {fileID: 1292451104}
+  m_Layer: 0
+  m_Name: Holder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1292451103
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1292451102}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 705457728}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1292451104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1292451102}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c09d75d58a0582c4b83bc126becb15c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Holder
+  holdPoint: {fileID: 1292451103}
 --- !u!1 &1350866910
 GameObject:
   m_ObjectHideFlags: 0
