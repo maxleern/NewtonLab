@@ -5,7 +5,7 @@ using UnityEngine.InputSystem.XR;
 public class PlayerRotation : MonoBehaviour
 {
     [Header("References")]
-    [Tooltip("Assign the Main Camera Transform here")]
+    [Tooltip("Assign the Main Camera Transform here (optional for TrackedPoseDriver toggle)")]
     [SerializeField] private Transform cameraTransform;
 
     [Header("Sensitivity Settings")]
@@ -19,13 +19,16 @@ public class PlayerRotation : MonoBehaviour
     [SerializeField] private float snapAngle = 45f;
 
     private float xRotation = 0f;
+    private float yRotation = 0f;
     private float initialYaw = 0f;
     private bool canSnap = true;
 
     private void Start()
     {
-        // Save the starting horizontal angle so we can reset to it later
+        // Save starting angles
         initialYaw = transform.eulerAngles.y;
+        yRotation = initialYaw;
+        xRotation = 0f;
 
         // Automatically toggle Tracked Pose Driver based on target platform (PC Editor vs Mobile VR)
         if (cameraTransform != null && cameraTransform.TryGetComponent(out TrackedPoseDriver poseDriver))
@@ -98,16 +101,13 @@ public class PlayerRotation : MonoBehaviour
 
     private void ApplyRotation(float yaw, float pitch)
     {
-        // Rotate player body horizontally around the Y-axis
-        transform.Rotate(Vector3.up * yaw);
+        // Update both horizontal (Y) and vertical (X) on the Player itself
+        yRotation += yaw;
+        xRotation -= pitch;
+        xRotation = Mathf.Clamp(xRotation, -verticalClamp, verticalClamp);
 
-        // Rotate camera vertically around the X-axis
-        if (cameraTransform != null)
-        {
-            xRotation -= pitch;
-            xRotation = Mathf.Clamp(xRotation, -verticalClamp, verticalClamp);
-            cameraTransform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
-        }
+        // Apply directly to the Player's transform
+        transform.localRotation = Quaternion.Euler(xRotation, yRotation, 0f);
     }
 
     private void HandleSnapTurn(float horizontalInput)
@@ -115,7 +115,8 @@ public class PlayerRotation : MonoBehaviour
         if (Mathf.Abs(horizontalInput) > 0.7f && canSnap)
         {
             float direction = Mathf.Sign(horizontalInput);
-            transform.Rotate(Vector3.up * (direction * snapAngle));
+            yRotation += direction * snapAngle;
+            transform.localRotation = Quaternion.Euler(xRotation, yRotation, 0f);
             canSnap = false;
         }
         else if (Mathf.Abs(horizontalInput) < 0.2f)
@@ -126,15 +127,9 @@ public class PlayerRotation : MonoBehaviour
 
     public void ResetView()
     {
-        // Reset horizontal body rotation to initial lab forward direction
-        Vector3 currentEuler = transform.eulerAngles;
-        transform.eulerAngles = new Vector3(currentEuler.x, initialYaw, currentEuler.z);
-
-        // Reset vertical camera pitch to level horizon
+        // Reset both horizontal and vertical rotation to forward horizon
+        yRotation = initialYaw;
         xRotation = 0f;
-        if (cameraTransform != null)
-        {
-            cameraTransform.localRotation = Quaternion.Euler(0f, 0f, 0f);
-        }
+        transform.localRotation = Quaternion.Euler(xRotation, yRotation, 0f);
     }
 }
