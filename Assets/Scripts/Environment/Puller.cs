@@ -27,8 +27,10 @@ public class Puller : MonoBehaviour
         Vector3 direction = (transform.position - targetBody.position).normalized;
         float appliedForce = Mathf.Min(pullForce, maxPullForce);
         
-        Debug.Log($"Pulling {targetBody.name} with {appliedForce}N");
+        Debug.Log($"Pulling {targetBody.name} with {appliedForce}N in {direction}");
 
         targetBody.AddForce(appliedForce * direction, ForceMode.Force);
+        Debug.Log($"pos={targetBody.position.x:F4} vel={targetBody.linearVelocity.x:F4} asset={!targetBody.gameObject.scene.IsValid()}",
+          targetBody);
     }
 }
