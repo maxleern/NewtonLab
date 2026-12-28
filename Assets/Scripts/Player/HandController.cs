@@ -44,8 +44,7 @@ public class HandController : Controller
 
     public override void Activate()
     {
-        if (holder != null && handHoldPoint != null)
-            holder.SetHoldPoint(handHoldPoint);
+        ApplyHolderPose();
 
         if (handCollider != null && handCollider.isTrigger)
             handCollider.enabled = true;
@@ -76,8 +75,17 @@ public class HandController : Controller
 
     private void LateUpdate()
     {
-        if (holder != null && holder.IsHolding)
-            holder.Drag();
+        ApplyHolderPose();
+    }
+
+    private void ApplyHolderPose()
+    {
+        if (holder == null || handHoldPoint == null) return;
+
+        holder.SetHoldPoint(handHoldPoint);
+
+        if (holder.transform != handHoldPoint && !handHoldPoint.IsChildOf(holder.transform))
+            holder.transform.SetPositionAndRotation(handHoldPoint.position, handHoldPoint.rotation);
     }
 
     protected override void Hover(Interactable target)
@@ -90,11 +98,9 @@ public class HandController : Controller
     {
         if (holder == null || target == null) return;
 
-        if (handHoldPoint != null)
-            holder.SetHoldPoint(handHoldPoint);
-
+        ApplyHolderPose();
         SetHover(null);
-        holder.Pick(target);
+        target.AttachToHolder(holder.HoldPoint);
     }
 
     private void UpdateHandTargets()

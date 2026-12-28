@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 /// Interaction tool used by PlayerPawn to command a Holder through swappable Controller implementations
 /// (HandController and RaycastController).
@@ -16,9 +15,6 @@ public class PlayerTool : MonoBehaviour
     private PlayerControlMode mode = PlayerControlMode.Hand;
     private bool modeInitialized;
 
-    private InputAction grabAction;     // 1st button -> Select / Grab
-    private InputAction releaseAction;  // 2nd button -> Release
-
     public PlayerControlMode Mode => mode;
     public Holder Holder => holder;
     public Controller ActiveController => activeController;
@@ -33,14 +29,6 @@ public class PlayerTool : MonoBehaviour
             holder = GetComponentInChildren<Holder>(true);
 
         EnsureControllers();
-
-        grabAction = new InputAction("Grab", InputActionType.Button);
-        grabAction.AddBinding("<Keyboard>/e");
-        grabAction.AddBinding("<Gamepad>/buttonSouth");
-
-        releaseAction = new InputAction("Release", InputActionType.Button);
-        releaseAction.AddBinding("<Keyboard>/q");
-        releaseAction.AddBinding("<Gamepad>/buttonEast");
     }
 
     private void Start()
@@ -51,30 +39,14 @@ public class PlayerTool : MonoBehaviour
 
     private void OnEnable()
     {
-        grabAction.performed += OnGrabPressed;
-        releaseAction.performed += OnReleasePressed;
-        grabAction.Enable();
-        releaseAction.Enable();
-
         if (activeController != null)
             activeController.Activate();
     }
 
     private void OnDisable()
     {
-        grabAction.performed -= OnGrabPressed;
-        releaseAction.performed -= OnReleasePressed;
-        grabAction.Disable();
-        releaseAction.Disable();
-
         if (activeController != null)
             activeController.Deactivate();
-    }
-
-    private void OnDestroy()
-    {
-        grabAction.Dispose();
-        releaseAction.Dispose();
     }
 
     public void SetMode(PlayerControlMode newMode)
@@ -166,15 +138,5 @@ public class PlayerTool : MonoBehaviour
 
         if (next != null)
             SwitchController(next);
-    }
-
-    private void OnGrabPressed(InputAction.CallbackContext ctx)
-    {
-        activeController?.TryGrab();
-    }
-
-    private void OnReleasePressed(InputAction.CallbackContext ctx)
-    {
-        activeController?.Release();
     }
 }

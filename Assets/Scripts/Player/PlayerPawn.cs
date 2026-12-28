@@ -52,9 +52,7 @@ public class PlayerPawn : MonoBehaviour
         if (handVisual == null && handMover != null)
             handRenderers = handMover.GetComponentsInChildren<Renderer>(true);
 
-        toggleModeAction = new InputAction("ToggleControlMode", InputActionType.Button);
-        toggleModeAction.AddBinding("<Keyboard>/tab");
-        toggleModeAction.AddBinding("<Gamepad>/buttonNorth");
+        toggleModeAction = PlayerControls.Instance.Player.ToggleMode;
     }
 
     private void Start()
@@ -65,19 +63,23 @@ public class PlayerPawn : MonoBehaviour
 
     private void OnEnable()
     {
-        toggleModeAction.performed += OnToggleModePressed;
-        toggleModeAction.Enable();
+        if (toggleModeAction == null)
+            toggleModeAction = PlayerControls.Instance.Player.ToggleMode;
+
+        if (toggleModeAction != null)
+        {
+            toggleModeAction.performed += OnToggleModePressed;
+            toggleModeAction.Enable();
+        }
     }
 
     private void OnDisable()
     {
-        toggleModeAction.performed -= OnToggleModePressed;
-        toggleModeAction.Disable();
-    }
-
-    private void OnDestroy()
-    {
-        toggleModeAction.Dispose();
+        if (toggleModeAction != null)
+        {
+            toggleModeAction.performed -= OnToggleModePressed;
+            toggleModeAction.Disable();
+        }
     }
 
     private void Update()

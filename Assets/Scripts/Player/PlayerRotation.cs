@@ -23,6 +23,20 @@ public class PlayerRotation : MonoBehaviour
     private float initialYaw = 0f;
     private bool canSnap = true;
 
+    private InputAction lookAction;
+    private InputAction recenterAction;
+    private InputAction toggleCursorAction;
+    private InputAction lockCursorAction;
+
+    private void Awake()
+    {
+        PlayerControls.PlayerActions player = PlayerControls.Instance.Player;
+        lookAction = player.Look;
+        recenterAction = player.Recenter;
+        toggleCursorAction = player.ToggleCursor;
+        lockCursorAction = player.LockCursor;
+    }
+
     private void Start()
     {
         // Save starting angles
@@ -46,58 +60,96 @@ public class PlayerRotation : MonoBehaviour
 #endif
     }
 
-    private void LateUpdate()
+    private void OnEnable()
     {
-        // 1. Mouse Look (PC / Editor only)
+        lookAction?.Enable();
+
+        if (recenterAction != null)
+        {
+            recenterAction.performed += OnRecenter;
+            recenterAction.Enable();
+        }
+
 #if UNITY_EDITOR || UNITY_STANDALONE
-        if (Mouse.current != null && Cursor.lockState == CursorLockMode.Locked)
+        if (toggleCursorAction != null)
         {
-            Vector2 mouseDelta = Mouse.current.delta.ReadValue();
-            ApplyRotation(mouseDelta.x * mouseSensitivity, mouseDelta.y * mouseSensitivity);
+            toggleCursorAction.performed += OnToggleCursor;
+            toggleCursorAction.Enable();
         }
 
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (lockCursorAction != null)
         {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-        }
-        else if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && Cursor.lockState == CursorLockMode.None)
-        {
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
-        }
-
-        // Press R on keyboard to recenter view
-        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
-        {
-            ResetView();
+            lockCursorAction.performed += OnLockCursor;
+            lockCursorAction.Enable();
         }
 #endif
+    }
 
-        // 2. Bluetooth Gamepad Rotation & Recenter
-        if (Gamepad.current != null)
+    private void OnDisable()
+    {
+        lookAction?.Disable();
+
+        if (recenterAction != null)
+            recenterAction.performed -= OnRecenter;
+
+#if UNITY_EDITOR || UNITY_STANDALONE
+        if (toggleCursorAction != null)
+            toggleCursorAction.performed -= OnToggleCursor;
+
+        if (lockCursorAction != null)
+            lockCursorAction.performed -= OnLockCursor;
+#endif
+    }
+
+    private void LateUpdate()
+    {
+        if (lookAction == null) return;
+
+        Vector2 lookInput = lookAction.ReadValue<Vector2>();
+        InputDevice device = lookAction.activeControl != null ? lookAction.activeControl.device : null;
+
+        if (device is Gamepad || device is Joystick)
         {
-            Vector2 stickInput = Gamepad.current.rightStick.ReadValue();
-
             if (useSnapTurn)
             {
-                HandleSnapTurn(stickInput.x);
+                HandleSnapTurn(lookInput.x);
             }
-            else if (stickInput.sqrMagnitude > 0.01f)
+            else if (lookInput.sqrMagnitude > 0.01f)
             {
                 ApplyRotation(
-                    stickInput.x * gamepadSensitivity * Time.deltaTime,
-                    stickInput.y * gamepadSensitivity * Time.deltaTime
+                    lookInput.x * gamepadSensitivity * Time.deltaTime,
+                    lookInput.y * gamepadSensitivity * Time.deltaTime
                 );
             }
-
-            // Press Right Stick (R3) on Bluetooth controller to recenter view
-            if (Gamepad.current.rightStickButton.wasPressedThisFrame)
-            {
-                ResetView();
-            }
         }
+#if UNITY_EDITOR || UNITY_STANDALONE
+        else if (Cursor.lockState == CursorLockMode.Locked)
+        {
+            ApplyRotation(lookInput.x * mouseSensitivity, lookInput.y * mouseSensitivity);
+        }
+#endif
     }
+
+    private void OnRecenter(InputAction.CallbackContext ctx)
+    {
+        ResetView();
+    }
+
+#if UNITY_EDITOR || UNITY_STANDALONE
+    private void OnToggleCursor(InputAction.CallbackContext ctx)
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    private void OnLockCursor(InputAction.CallbackContext ctx)
+    {
+        if (Cursor.lockState != CursorLockMode.None) return;
+
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+    }
+#endif
 
     private void ApplyRotation(float yaw, float pitch)
     {

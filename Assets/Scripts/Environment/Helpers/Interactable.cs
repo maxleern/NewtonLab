@@ -5,9 +5,7 @@ using static UnityEngine.InputSystem.InputAction;
 
 public class Interactable : MonoBehaviour
 {
-    private const string InteractActionName = "Player/Interact";
-
-    [SerializeField] private UnityEvent interactCallback, uninteractCallback;
+    [SerializeField] protected UnityEvent interactCallback, uninteractCallback;
     [SerializeField] private Color hoverColor = new Color(0.30f, 0.64f, 1f);
     [SerializeField] private new Renderer renderer;
 
@@ -80,8 +78,8 @@ public class Interactable : MonoBehaviour
 
     private InputAction ResolveInteractAction()
     {
-        if (interactAction == null && InputSystem.actions != null)
-            interactAction = InputSystem.actions.FindAction(InteractActionName);
+        if (interactAction == null)
+            interactAction = PlayerControls.Instance.Player.Interact;
 
         return interactAction;
     }

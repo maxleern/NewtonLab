@@ -40,6 +40,8 @@ public class RaycastController : Controller
 
         EnsureRayHoldPoint();
         EnsureRayVisual();
+
+        currentRayHoldDistance = Mathf.Clamp(fixedRayHoldDistance, minRayHoldDistance, rayMaxDistance);
     }
 
     protected override void OnDisable()
@@ -67,8 +69,8 @@ public class RaycastController : Controller
         EnsureRayHoldPoint();
         EnsureRayVisual();
 
-        if (holder != null && rayHoldPoint != null)
-            holder.SetHoldPoint(rayHoldPoint);
+        UpdateRayHoldPoint();
+        ApplyHolderPose();
 
         base.Activate();
 
@@ -97,13 +99,19 @@ public class RaycastController : Controller
 
     private void LateUpdate()
     {
-        if (holder != null && holder.IsHolding)
-        {
-            UpdateRayHoldPoint();
-            holder.Drag();
-        }
-
+        UpdateRayHoldPoint();
+        ApplyHolderPose();
         UpdateRayVisual();
+    }
+
+    private void ApplyHolderPose()
+    {
+        if (holder == null || rayHoldPoint == null) return;
+
+        holder.SetHoldPoint(rayHoldPoint);
+
+        if (holder.transform != rayHoldPoint && !rayHoldPoint.IsChildOf(holder.transform))
+            holder.transform.SetPositionAndRotation(rayHoldPoint.position, rayHoldPoint.rotation);
     }
 
     protected override void Hover(Interactable target)
@@ -128,9 +136,9 @@ public class RaycastController : Controller
             : Mathf.Clamp(fixedRayHoldDistance, minRayHoldDistance, rayMaxDistance);
 
         UpdateRayHoldPoint();
-        holder.SetHoldPoint(rayHoldPoint);
+        ApplyHolderPose();
         SetHover(null);
-        holder.Pick(target);
+        target.AttachToHolder(holder.HoldPoint);
     }
 
     private void EnsureRayHoldPoint()

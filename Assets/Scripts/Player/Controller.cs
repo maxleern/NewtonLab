@@ -21,6 +21,8 @@ public abstract class Controller : MonoBehaviour
             holder = GetComponentInParent<Holder>();
         if (holder == null)
             holder = GetComponentInChildren<Holder>(true);
+        if (holder == null)
+            holder = Holder.Instance;
     }
 
     protected virtual void OnDisable()
@@ -62,7 +64,8 @@ public abstract class Controller : MonoBehaviour
         if (item != null)
         {
             SetHover(null);
-            return holder.Pick(item);
+            item.AttachToHolder(holder.HoldPoint);
+            return holder.IsHolding;
         }
 
         return false;
