@@ -30,11 +30,10 @@ public class PlayerRotation : MonoBehaviour
 
     private void Awake()
     {
-        PlayerControls.PlayerActions player = PlayerControls.Instance.Player;
-        lookAction = player.Look;
-        recenterAction = player.Recenter;
-        toggleCursorAction = player.ToggleCursor;
-        lockCursorAction = player.LockCursor;
+        lookAction = PlayerControls.Instance.Player.Look;
+        recenterAction = PlayerControls.Instance.Player.Recenter;
+        toggleCursorAction = PlayerControls.Instance.Player.ToggleCursor;
+        lockCursorAction = PlayerControls.Instance.Player.LockCursor;
     }
 
     private void Start()

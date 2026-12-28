@@ -78,8 +78,7 @@ public class Interactable : MonoBehaviour
 
     private InputAction ResolveInteractAction()
     {
-        if (interactAction == null)
-            interactAction = PlayerControls.Instance.Player.Interact;
+        interactAction ??= PlayerControls.Instance.Player.Interact;
 
         return interactAction;
     }

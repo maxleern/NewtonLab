@@ -19,7 +19,7 @@ public class Holder : MonoBehaviour
     [SerializeField] private Transform holdPoint;
 
     private IHoldable hold;
-    private InputAction interactAction;
+    private InputAction releaseAction;
 
     public bool IsHolding => hold != null;
     public IHoldable CurrentHold => hold;
@@ -43,18 +43,18 @@ public class Holder : MonoBehaviour
 
     private void OnEnable()
     {
-        interactAction = PlayerControls.Instance.Player.Interact;
+        releaseAction = PlayerControls.Instance.Player.Release;
 
-        if (interactAction == null) return;
+        if (releaseAction == null) return;
 
-        interactAction.canceled += OnInteractCanceled;
-        interactAction.Enable();
+        releaseAction.performed += OnInteractCanceled;
+        releaseAction.Enable();
     }
 
     private void OnDisable()
     {
-        if (interactAction != null)
-            interactAction.canceled -= OnInteractCanceled;
+        if (releaseAction != null)
+            releaseAction.performed -= OnInteractCanceled;
     }
 
     private void OnDestroy()
