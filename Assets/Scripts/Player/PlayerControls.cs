@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[DefaultExecutionOrder(-100)]
 public class PlayerControls : MonoBehaviour
 {
     public static PlayerControls Instance { get; private set; }

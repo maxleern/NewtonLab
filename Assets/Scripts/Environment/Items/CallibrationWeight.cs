@@ -26,8 +26,22 @@ public class CallibrationWeight : Holdable
     public override void OnRelease()
     {
         base.OnRelease();
-        if (!_touchingSlot && _slot != null) return;
+        if (!_touchingSlot || _slot == null) return;
 
-        transform.SetParent(_slot, false);
+        if (_slot.TryGetComponent<FixedJoint>(out var joint))
+        {
+            joint.connectedBody = body;
+        }
+    }
+
+    public override Transform AttachToHolder(Transform holderOrientation)
+    {
+        if (_slot && _slot.TryGetComponent<FixedJoint>(out var joint))
+        {
+            joint.connectedBody = null;
+        }
+        
+        var output = base.AttachToHolder(holderOrientation);
+        return output;
     }
 }

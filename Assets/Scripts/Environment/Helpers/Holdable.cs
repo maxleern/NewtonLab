@@ -9,7 +9,7 @@ using UnityEngine.Events;
 [RequireComponent(typeof(Rigidbody))]
 public class Holdable : Interactable, IHoldable
 {
-    private Rigidbody body;
+    protected Rigidbody body;
 
     public bool IsHeld { get; private set; }
 
@@ -69,10 +69,8 @@ public class Holdable : Interactable, IHoldable
         Transform target = holderOrientation != null ? holderOrientation : holder.HoldPoint;
         if (target == null) target = holder.transform;
 
-        transform.SetParent(target, false);
-        transform.localPosition = Vector3.zero;
-        transform.localRotation = Quaternion.identity;
-
+        transform.SetParent(target, true);
+        transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
         return transform;
     }
 

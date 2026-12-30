@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class RaycastController : Controller
 {
@@ -12,6 +13,8 @@ public class RaycastController : Controller
     [SerializeField] private bool preserveGrabDistance = true;
     [Tooltip("Hold distance used when Preserve Grab Distance is disabled.")]
     [SerializeField] private float fixedRayHoldDistance = 2f;
+    [Tooltip("Distance moved along the ray per unit of scroll input.")]
+    [SerializeField] private float scrollDistanceStep = 0.25f;
 
     [Header("Raycast Visual")]
     [Tooltip("Optional LineRenderer shown while this controller is active. Auto-created if left empty.")]
@@ -28,6 +31,8 @@ public class RaycastController : Controller
     private float lastHitDistance;
     private Vector3 lastRayEndPoint;
     private bool hasRayEndPoint;
+    private InputAction scrollAction;
+    private bool isScrollSubscribed;
 
     public Transform RayOrigin => rayOrigin;
 
@@ -41,12 +46,23 @@ public class RaycastController : Controller
         EnsureRayHoldPoint();
         EnsureRayVisual();
 
-        currentRayHoldDistance = Mathf.Clamp(fixedRayHoldDistance, minRayHoldDistance, rayMaxDistance);
+        currentRayHoldDistance = ClampHoldDistance(fixedRayHoldDistance);
+    }
+
+    private void Start()
+    {
+        EnsureScrollSubscription();
+    }
+
+    private void OnEnable()
+    {
+        SubscribeToScroll();
     }
 
     protected override void OnDisable()
     {
         base.OnDisable();
+        UnsubscribeFromScroll();
 
         if (rayVisual != null)
             rayVisual.enabled = false;
@@ -66,6 +82,16 @@ public class RaycastController : Controller
 
     public override void Activate()
     {
+        if (!Application.isPlaying)
+        {
+            base.Activate();
+
+            if (rayVisual != null)
+                UpdateRayVisual();
+
+            return;
+        }
+
         EnsureRayHoldPoint();
         EnsureRayVisual();
 
@@ -74,6 +100,7 @@ public class RaycastController : Controller
 
         base.Activate();
 
+        EnsureScrollSubscription();
         UpdateRaycastTargets();
         UpdateRayVisual();
     }
@@ -88,6 +115,8 @@ public class RaycastController : Controller
 
     private void Update()
     {
+        EnsureScrollSubscription();
+
         if (holder != null && holder.IsHolding)
         {
             SetHover(null);
@@ -131,9 +160,7 @@ public class RaycastController : Controller
         if (rawDistance <= 0f && origin != null)
             rawDistance = Vector3.Distance(origin.position, target.transform.position);
 
-        currentRayHoldDistance = preserveGrabDistance
-            ? Mathf.Clamp(rawDistance, minRayHoldDistance, rayMaxDistance)
-            : Mathf.Clamp(fixedRayHoldDistance, minRayHoldDistance, rayMaxDistance);
+        currentRayHoldDistance = ClampHoldDistance(preserveGrabDistance ? rawDistance : fixedRayHoldDistance);
 
         UpdateRayHoldPoint();
         ApplyHolderPose();
@@ -143,7 +170,7 @@ public class RaycastController : Controller
 
     private void EnsureRayHoldPoint()
     {
-        if (rayHoldPoint != null) return;
+        if (!Application.isPlaying || rayHoldPoint != null) return;
 
         GameObject holdPointObj = new GameObject("RayHoldPoint");
         rayHoldPoint = holdPointObj.transform;
@@ -154,6 +181,8 @@ public class RaycastController : Controller
     {
         if (rayVisual == null)
             rayVisual = GetComponent<LineRenderer>();
+
+        if (!Application.isPlaying) return;
 
         if (rayVisual == null)
         {
@@ -236,10 +265,57 @@ public class RaycastController : Controller
         Transform origin = ResolveRayOrigin();
         if (origin == null || rayHoldPoint == null) return;
 
+        currentRayHoldDistance = ClampHoldDistance(currentRayHoldDistance);
         Vector3 targetPos = origin.position + origin.forward * currentRayHoldDistance;
         rayHoldPoint.SetPositionAndRotation(targetPos, origin.rotation);
         lastRayEndPoint = targetPos;
         hasRayEndPoint = true;
+    }
+
+    private float ClampHoldDistance(float distance)
+    {
+        float minDistance = Mathf.Min(minRayHoldDistance, rayMaxDistance);
+        float maxDistance = Mathf.Max(minRayHoldDistance, rayMaxDistance);
+        return Mathf.Clamp(distance, minDistance, maxDistance);
+    }
+
+    private void EnsureScrollSubscription()
+    {
+        if (!isScrollSubscribed && enabled)
+            SubscribeToScroll();
+    }
+
+    private void SubscribeToScroll()
+    {
+        if (isScrollSubscribed || PlayerControls.Instance == null) return;
+
+        scrollAction = PlayerControls.Instance.Player.Scroll;
+        if (scrollAction == null) return;
+
+        scrollAction.performed += OnScroll;
+        scrollAction.Enable();
+        isScrollSubscribed = true;
+    }
+
+    private void UnsubscribeFromScroll()
+    {
+        if (!isScrollSubscribed || scrollAction == null) return;
+
+        scrollAction.performed -= OnScroll;
+        isScrollSubscribed = false;
+    }
+
+    private void OnScroll(InputAction.CallbackContext ctx)
+    {
+        if (!enabled) return;
+
+        float scrollDelta = ctx.ReadValue<float>();
+        if (Mathf.Approximately(scrollDelta, 0f)) return;
+
+        currentRayHoldDistance = ClampHoldDistance(currentRayHoldDistance + scrollDelta * scrollDistanceStep);
+        UpdateRayHoldPoint();
+        ApplyHolderPose();
+        UpdateRayVisual();
     }
 
     private void UpdateRayVisual()

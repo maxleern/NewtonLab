@@ -44,7 +44,8 @@ public class HandController : Controller
 
     public override void Activate()
     {
-        ApplyHolderPose();
+        if (Application.isPlaying)
+            ApplyHolderPose();
 
         if (handCollider != null && handCollider.isTrigger)
             handCollider.enabled = true;
